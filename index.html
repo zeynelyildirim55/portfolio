@@ -8,7 +8,7 @@
       name="description"
       content="Third-year computer science student at Bilkent University. Games, full-stack tools, and machine learning models for biology."
     />
-    <meta name="theme-color" content="#91c6bc" />
+    <meta name="theme-color" content="#0b0f14" />
     <meta property="og:title" content="Zeynel Yıldırım" />
     <meta
       property="og:description"
@@ -18,12 +18,12 @@
     <meta property="og:type" content="website" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c4f52'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' font-weight='700' fill='%23f5f6f2' text-anchor='middle'%3EZY%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230b0f14'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' font-weight='700' fill='%23ffcf3f' text-anchor='middle'%3EZY%3C/text%3E%3C/svg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
@@ -416,12 +416,33 @@
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var reveals = document.querySelectorAll("[data-reveal]");
 
+        function tally(el) {
+          var text = el.textContent.trim();
+          var match = text.match(/^(\d+(?:\.\d+)?)(.*)$/);
+          if (!match) return;
+          var end = parseFloat(match[1]);
+          var suffix = match[2];
+          var decimals = (match[1].split(".")[1] || "").length;
+          var duration = 900;
+          var start = null;
+          function step(ts) {
+            if (!start) start = ts;
+            var progress = Math.min((ts - start) / duration, 1);
+            var eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = (end * eased).toFixed(decimals) + suffix;
+            if (progress < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+
         if (!reduce && "IntersectionObserver" in window) {
           var revealObserver = new IntersectionObserver(
             function (entries) {
               entries.forEach(function (entry) {
                 if (entry.isIntersecting) {
                   entry.target.classList.add("is-in");
+                  var figure = entry.target.querySelector(".record-figure");
+                  if (figure) tally(figure);
                   revealObserver.unobserve(entry.target);
                 }
               });
